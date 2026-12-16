@@ -2,7 +2,11 @@ import { AxiosError } from "axios";
 import z from "zod/v4";
 import { format } from "date-fns";
 import { ProductCategory, Discount, UpdateDiscount } from "../../api/generated";
-import { TooltipContextProps, Severity } from "../../context/tooltip";
+import {
+  TooltipContextProps,
+  Severity,
+  getErrorTitle
+} from "../../context/tooltip";
 import {
   clearIfReferenceIsBlank,
   withNormalizedSpaces
@@ -124,12 +128,14 @@ export function createDiscountMutationOnError(
     if (error.status === 409) {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: "Upload codici ancora in corso"
+        text: "Upload codici ancora in corso",
+        title: getErrorTitle(error)
       });
     } else {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: "Errore durante la creazione dell'opportunità, controllare i dati e riprovare"
+        text: "Errore durante la creazione dell'opportunità, controllare i dati e riprovare",
+        title: getErrorTitle(error)
       });
     }
   };
@@ -142,7 +148,8 @@ export function updateDiscountMutationOnError(
     if (error.status === 409) {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: "Upload codici ancora in corso"
+        text: "Upload codici ancora in corso",
+        title: getErrorTitle(error)
       });
     } else if (
       error.status === 400 &&
@@ -151,12 +158,14 @@ export function updateDiscountMutationOnError(
     ) {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: "È già in corso il caricamento di una lista di codici. Attendi il completamento e riprova."
+        text: "È già in corso il caricamento di una lista di codici. Attendi il completamento e riprova.",
+        title: getErrorTitle(error)
       });
     } else {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: "Errore durante la modifica dell'opportunità, controllare i dati e riprovare"
+        text: "Errore durante la modifica dell'opportunità, controllare i dati e riprovare",
+        title: getErrorTitle(error)
       });
     }
   };

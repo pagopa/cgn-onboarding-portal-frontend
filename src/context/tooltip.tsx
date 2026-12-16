@@ -1,4 +1,5 @@
 import { useContext, createContext, ReactElement, ReactNode } from "react";
+import { AxiosError } from "axios";
 
 export interface TooltipContextProps {
   triggerTooltip: (action: TooltipProviderState) => void;
@@ -30,6 +31,12 @@ export const TooltipContext = createContext<TooltipContextProps>({
 export interface ProviderProps {
   children: ReactNode | ReactElement;
 }
+
+export const getErrorTitle = (error: unknown): string => {
+  const status =
+    error instanceof AxiosError ? error.response?.status : undefined;
+  return status === undefined ? "Errore" : `Errore ${status}`;
+};
 
 export function useTooltip(): TooltipContextProps {
   const value = useContext(TooltipContext);

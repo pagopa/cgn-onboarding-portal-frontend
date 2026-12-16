@@ -9,7 +9,7 @@ import {
   BothChannels
 } from "../../api/generated_backoffice";
 import { remoteData } from "../../api/common";
-import { Severity, useTooltip } from "../../context/tooltip";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import { BadgePill } from "../BadgePill";
 import { agreementBadgePill } from "../../utils/badges";
 import ConfirmModal from "../ConfirmModal";
@@ -120,11 +120,11 @@ const OperatorData = ({
             title: successTitle
           });
         },
-        onError() {
+        onError(error) {
           triggerTooltip({
             severity: Severity.DANGER,
             text: "Si è verificato un errore.",
-            title: "Errore"
+            title: getErrorTitle(error)
           });
         }
       }

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Icon } from "design-react-kit";
 import { useFieldArray } from "@hookform/lenses/rhf";
 import { Button } from "design-react-kit";
-import { Severity, useTooltip } from "../../context/tooltip";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import { remoteData } from "../../api/common";
 import { ADMIN_PANEL_ACCESSI } from "../../navigation/routes";
 import CenteredLoading from "../CenteredLoading/CenteredLoading";
@@ -62,14 +62,16 @@ const CreateEditActivationForm = () => {
         ) {
           triggerTooltip({
             severity: Severity.DANGER,
-            text: "Uno o più utenti abilitati gestiscono già 10 operatori e non possono gestirne altri. Controlla e riprova."
+            text: "Uno o più utenti abilitati gestiscono già 10 operatori e non possono gestirne altri. Controlla e riprova.",
+            title: getErrorTitle(error)
           });
         } else {
           triggerTooltip({
             severity: Severity.DANGER,
             text: operatorFiscalCode
               ? "Errore durante la modifica dell'operatore, controllare i dati e riprovare"
-              : "Errore durante la creazione dell'operatore, controllare i dati e riprovare"
+              : "Errore durante la creazione dell'operatore, controllare i dati e riprovare",
+            title: getErrorTitle(error)
           });
         }
       }

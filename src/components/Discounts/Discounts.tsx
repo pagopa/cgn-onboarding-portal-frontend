@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 import { compareAsc, format } from "date-fns";
 import { remoteData } from "../../api/common";
 import { CREATE_DISCOUNT } from "../../navigation/routes";
-import { Severity, useTooltip } from "../../context/tooltip";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import { Discount, EntityType } from "../../api/generated";
 import TableHeader from "../Table/TableHeader";
 import TableBody from "../Table/TableBody";
@@ -55,10 +55,11 @@ const Discounts = () => {
   const { triggerTooltip } = useTooltip();
 
   const throwErrorTooltip = useCallback(
-    (e: string) => {
+    (text: string, error: unknown) => {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: e
+        text,
+        title: getErrorTitle(error)
       });
     },
     [triggerTooltip]
@@ -78,7 +79,10 @@ const Discounts = () => {
   });
   useEffect(() => {
     if (discountsError) {
-      throwErrorTooltip("Errore nel caricamento delle opportunità");
+      throwErrorTooltip(
+        "Errore nel caricamento delle opportunità",
+        discountsError
+      );
     }
   }, [discountsError, throwErrorTooltip]);
   const discounts = useMemo(
@@ -97,8 +101,8 @@ const Discounts = () => {
   const deleteDiscountMutation =
     remoteData.Index.Discount.deleteDiscount.useMutation({
       onSuccess: invalidateDiscountsQuery,
-      onError() {
-        throwErrorTooltip("Errore nella cancellazione dell'opportunità");
+      onError(error) {
+        throwErrorTooltip("Errore nella cancellazione dell'opportunità", error);
       }
     });
   const deleteDiscount = (discountId: string) => {
@@ -113,14 +117,17 @@ const Discounts = () => {
       onSuccess: invalidateDiscountsQuery,
       onError(error) {
         if (error.status === 409) {
-          throwErrorTooltip("Upload codici ancora in corso");
+          throwErrorTooltip("Upload codici ancora in corso", error);
         } else if (
           error.response?.data ===
           "CANNOT_PUBLISH_DISCOUNT_FOR_TERMINATION_IN_PROGRESS_AGREEMENT"
         ) {
           setShowTerminationBlockedModal(true);
         } else {
-          throwErrorTooltip("Errore durante la pubblicazione dell'opportunità");
+          throwErrorTooltip(
+            "Errore durante la pubblicazione dell'opportunità",
+            error
+          );
         }
       }
     });
@@ -136,10 +143,11 @@ const Discounts = () => {
       onSuccess: invalidateDiscountsQuery,
       onError(error) {
         if (error.status === 409) {
-          throwErrorTooltip("Upload codici ancora in corso");
+          throwErrorTooltip("Upload codici ancora in corso", error);
         } else {
           throwErrorTooltip(
-            "Errore durante la richiesta di cambio di stato dell'opportunità"
+            "Errore durante la richiesta di cambio di stato dell'opportunità",
+            error
           );
         }
       }
@@ -166,7 +174,8 @@ const Discounts = () => {
           error.response?.data === "CANNOT_PROCEED_WITH_EXPIRED_DISCOUNT"
         ) {
           throwErrorTooltip(
-            "Le date di validità dell'opportunità sono scadute. Aggiorna le date e riprova."
+            "Le date di validità dell'opportunità sono scadute. Aggiorna le date e riprova.",
+            error
           );
         } else if (
           error.status === 400 &&
@@ -176,7 +185,8 @@ const Discounts = () => {
           setShowTestBucketErrorModal(true);
         } else {
           throwErrorTooltip(
-            "Errore durante la richiesta di test dell'opportunità"
+            "Errore durante la richiesta di test dell'opportunità",
+            error
           );
         }
       }

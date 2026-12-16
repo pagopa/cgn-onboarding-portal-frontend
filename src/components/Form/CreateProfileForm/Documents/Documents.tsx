@@ -5,7 +5,11 @@ import FormContainer from "../../FormContainer";
 import { remoteData } from "../../../../api/common";
 import type { Documents } from "../../../../api/generated";
 import { EntityType } from "../../../../api/generated";
-import { useTooltip, Severity } from "../../../../context/tooltip";
+import {
+  useTooltip,
+  Severity,
+  getErrorTitle
+} from "../../../../context/tooltip";
 import { createAgreement } from "../../../../store/agreement/agreementSlice";
 import AsyncButton from "../../../AsyncButton/AsyncButton";
 import { selectAgreement } from "../../../../store/agreement/selectors";
@@ -41,10 +45,11 @@ const Documents = ({ handleBack, isCompleted }: Props) => {
       onSuccess() {
         void dispatch(createAgreement());
       },
-      onError() {
+      onError(error) {
         triggerTooltip({
           severity: Severity.DANGER,
-          text: "Errore durante l'invio della richiesta di approvazione, riprovare in seguito"
+          text: "Errore durante l'invio della richiesta di approvazione, riprovare in seguito",
+          title: getErrorTitle(error)
         });
       }
     });

@@ -3,7 +3,11 @@ import { z } from "zod/v4";
 import { useFieldArray } from "@hookform/lenses/rhf";
 import { Button } from "design-react-kit";
 import PlusCircleIcon from "../../../../assets/icons/plus-circle.svg?react";
-import { Severity, useTooltip } from "../../../../context/tooltip";
+import {
+  getErrorTitle,
+  Severity,
+  useTooltip
+} from "../../../../context/tooltip";
 import CenteredLoading from "../../../CenteredLoading/CenteredLoading";
 import DiscountInfo from "../../CreateProfileForm/DiscountData/DiscountInfo";
 import { getDiscountTypeChecks } from "../../../../utils/formChecks";
@@ -73,10 +77,11 @@ const DiscountData = ({
       onSuccess() {
         remoteData.Index.Discount.getDiscounts.invalidateQueries({});
       },
-      onError() {
+      onError(error) {
         triggerTooltip({
           severity: Severity.DANGER,
-          text: "Errore durante l'eliminazione dello sconto"
+          text: "Errore durante l'eliminazione dello sconto",
+          title: getErrorTitle(error)
         });
       }
     });

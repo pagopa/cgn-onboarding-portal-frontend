@@ -2,7 +2,11 @@ import { useRef, useState } from "react";
 import { Button, Icon, Progress } from "design-react-kit";
 import { saveAs } from "file-saver";
 import { AxiosError, AxiosProgressEvent } from "axios";
-import { Severity, useTooltip } from "../../../../context/tooltip";
+import {
+  getErrorTitle,
+  Severity,
+  useTooltip
+} from "../../../../context/tooltip";
 import DocumentIcon from "../../../../assets/icons/document.svg?react";
 import DocumentSuccess from "../../../../assets/icons/document-success.svg?react";
 import { Document } from "../../../../api/generated";
@@ -60,10 +64,11 @@ const FileRow = ({
         );
       const blob = new Blob([data], { type: "application/pdf" });
       saveAs(blob, label);
-    } catch {
+    } catch (error) {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: "Download del file fallito"
+        text: "Download del file fallito",
+        title: getErrorTitle(error)
       });
     } finally {
       setLoadingTemplate(false);
@@ -94,12 +99,14 @@ const FileRow = ({
       ) {
         triggerTooltip({
           severity: Severity.DANGER,
-          text: "Il formato del documento non è valido. Carica un documento PDF e riprova."
+          text: "Il formato del documento non è valido. Carica un documento PDF e riprova.",
+          title: getErrorTitle(error)
         });
       } else {
         triggerTooltip({
           severity: Severity.DANGER,
-          text: "Caricamento del file fallito"
+          text: "Caricamento del file fallito",
+          title: getErrorTitle(error)
         });
       }
     } finally {
