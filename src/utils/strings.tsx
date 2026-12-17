@@ -34,7 +34,7 @@ export const categoriesMap: Record<ProductCategory, CategoryElement> = {
     description: "(Linea fissa e internet, telefonia mobile, ecc)"
   },
   BankingServices: {
-    name: "Servizi finanziari",
+    name: "Servizi finanziari e bancari",
     description: "(Banche, app di investimenti o di risparmio)"
   },
   Travelling: {
