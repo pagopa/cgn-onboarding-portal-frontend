@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { Button } from "design-react-kit";
 import { remoteData } from "../../api/common";
-import { useTooltip, Severity } from "../../context/tooltip";
+import { useTooltip, Severity, getErrorTitle } from "../../context/tooltip";
 import { AgreementState, EntityType } from "../../api/generated_backoffice";
 import { getEntityTypeLabel } from "../../utils/strings";
 import { useAuthentication } from "../../authentication/AuthenticationContext";
@@ -160,10 +160,11 @@ const RequestsDetails = ({ original, updateList, closeRow }: Props) => {
           title: "Validazione Effettuata"
         });
       },
-      onError() {
+      onError(error) {
         triggerTooltip({
           severity: Severity.DANGER,
-          text: "Errore durante la validazione"
+          text: "Errore durante la validazione",
+          title: getErrorTitle(error)
         });
       }
     });
@@ -181,6 +182,13 @@ const RequestsDetails = ({ original, updateList, closeRow }: Props) => {
           text: "La richiesta di convenzione è stata rifiutata con successo.",
           title: "Rifiuto inviato"
         });
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante il rifiuto della richiesta",
+          title: getErrorTitle(error)
+        });
       }
     });
   const rejectAgreement = () => {
@@ -196,6 +204,13 @@ const RequestsDetails = ({ original, updateList, closeRow }: Props) => {
     remoteData.Backoffice.Agreement.assignAgreement.useMutation({
       onSuccess() {
         updateList();
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante la presa in carico della richiesta",
+          title: getErrorTitle(error)
+        });
       }
     });
   const assignAgreements = () => {

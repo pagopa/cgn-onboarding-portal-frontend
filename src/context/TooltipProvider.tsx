@@ -1,9 +1,17 @@
-import { ReactElement, useState, useRef, useCallback, useMemo } from "react";
+import {
+  ReactElement,
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useEffect
+} from "react";
 import {
   ProviderProps,
   TooltipProviderState,
   initialState,
-  TooltipContext
+  TooltipContext,
+  tooltipTriggerStore
 } from "./tooltip";
 
 export function TooltipProvider({ children }: ProviderProps): ReactElement {
@@ -30,6 +38,11 @@ export function TooltipProvider({ children }: ProviderProps): ReactElement {
       setOpen(false);
     }, 5000);
   }, []);
+
+  useEffect(() => {
+    tooltipTriggerStore.set(triggerTooltip);
+    return () => tooltipTriggerStore.set(undefined);
+  }, [triggerTooltip]);
 
   const contextValue = useMemo(() => ({ triggerTooltip }), [triggerTooltip]);
 

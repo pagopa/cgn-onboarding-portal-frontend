@@ -1,7 +1,11 @@
 import { useEffect, useMemo } from "react";
 import { Button } from "design-react-kit";
 import { remoteData } from "../../../../api/common";
-import { Severity, useTooltip } from "../../../../context/tooltip";
+import {
+  getErrorTitle,
+  Severity,
+  useTooltip
+} from "../../../../context/tooltip";
 import CenteredLoading from "../../../CenteredLoading/CenteredLoading";
 import FormContainer from "../../FormContainer";
 import { ProfileDataValidationSchema } from "../../ValidationSchemas";
@@ -75,10 +79,11 @@ const ProfileData = ({
     window.scrollTo(0, 0);
   }, []);
 
-  const throwErrorTooltip = () => {
+  const throwErrorTooltip = (error: unknown) => {
     triggerTooltip({
       severity: Severity.DANGER,
-      text: "Errore durante la creazione del profilo, controllare i dati e riprovare"
+      text: "Errore durante la creazione del profilo, controllare i dati e riprovare",
+      title: getErrorTitle(error)
     });
   };
 
@@ -95,7 +100,7 @@ const ProfileData = ({
             profile: variables.profile
           });
         } else {
-          throwErrorTooltip();
+          throwErrorTooltip(error);
         }
       },
       onSuccess() {
@@ -105,8 +110,8 @@ const ProfileData = ({
 
   const editProfileMutation =
     remoteData.Index.Profile.updateProfile.useMutation({
-      onError() {
-        throwErrorTooltip();
+      onError(error) {
+        throwErrorTooltip(error);
       },
       onSuccess() {
         onUpdate();

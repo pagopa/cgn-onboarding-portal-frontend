@@ -2,7 +2,7 @@ import { CSSProperties, useCallback, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Icon, Progress } from "design-react-kit";
 import { BucketCodeLoadStatus } from "../../api/generated";
-import { Severity, useTooltip } from "../../context/tooltip";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import { remoteData } from "../../api/common";
 import CenteredLoading from "../CenteredLoading/CenteredLoading";
 import { getEditDiscountRoute } from "../../navigation/utils";
@@ -96,10 +96,11 @@ const ImportationStatus = ({
   const { triggerTooltip } = useTooltip();
 
   const throwErrorTooltip = useCallback(
-    (e: string) => {
+    (text: string, error: unknown) => {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: e
+        text,
+        title: getErrorTitle(error)
       });
     },
     [triggerTooltip]
@@ -112,14 +113,14 @@ const ImportationStatus = ({
         enabled:
           status === BucketCodeLoadStatus.Pending ||
           status === BucketCodeLoadStatus.Running,
-        refetchInterval: 5000
+        refetchInterval: 5000,
+        onError: error =>
+          throwErrorTooltip(
+            "Errore nel recuperare lo stato di caricamento codici",
+            error
+          )
       }
     );
-  useEffect(() => {
-    if (loadingProgressQuery.error) {
-      throwErrorTooltip("Errore nel recuperare lo stato di caricamento codici");
-    }
-  }, [loadingProgressQuery.error, throwErrorTooltip]);
   const progress =
     Math.round((loadingProgressQuery.data?.percent ?? 0) * 100) / 100;
 

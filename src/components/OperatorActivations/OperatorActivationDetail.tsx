@@ -5,7 +5,7 @@ import { Button } from "design-react-kit";
 import { OrganizationWithReferents } from "../../api/generated_backoffice";
 import ProfileItem from "../Profile/ProfileItem";
 import { remoteData } from "../../api/common";
-import { Severity, useTooltip } from "../../context/tooltip";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import { getEntityTypeLabel } from "../../utils/strings";
 import { getEditOperatorRoute } from "../../navigation/utils";
 import AsyncButton from "../AsyncButton/AsyncButton";
@@ -28,10 +28,11 @@ const OperatorActivationDetail = ({ operator, getActivations }: Props) => {
       onSuccess() {
         getActivations();
       },
-      onError() {
+      onError(error) {
         triggerTooltip({
           severity: Severity.DANGER,
-          text: "Rimozione dell'operatore fallita"
+          text: "Rimozione dell'operatore fallita",
+          title: getErrorTitle(error)
         });
       }
     });

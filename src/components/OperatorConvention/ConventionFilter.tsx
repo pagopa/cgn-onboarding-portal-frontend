@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "design-react-kit";
 import { saveAs } from "file-saver";
 import { remoteData } from "../../api/common";
-import { Severity, useTooltip } from "../../context/tooltip";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import DateModal from "../DateModal";
 import FilterBar from "../FilterBar";
 import { ConventionFilterFormValues } from "./OperatorConvention";
@@ -43,10 +43,11 @@ const ConventionFilter = ({
       const blob = new Blob([data], { type: "text/csv" });
       const today = new Date();
       saveAs(blob, `${today.toISOString().split("T")[0]}_Esercenti CGN`);
-    } catch {
+    } catch (error) {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: "Errore durante il download del file"
+        text: "Errore durante il download del file",
+        title: getErrorTitle(error)
       });
     } finally {
       setDownloadingAgreements(false);
@@ -69,10 +70,11 @@ const ConventionFilter = ({
       const blob = new Blob([data], { type: "text/csv" });
       const today = new Date();
       saveAs(blob, `${today.toISOString().split("T")[0]}_Opportunità Eyca`);
-    } catch {
+    } catch (error) {
       triggerTooltip({
         severity: Severity.DANGER,
-        text: "Errore durante il download del file"
+        text: "Errore durante il download del file",
+        title: getErrorTitle(error)
       });
     } finally {
       setDownloadingEyca(false);

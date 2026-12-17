@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { AxiosError } from "axios";
-import { Severity, useTooltip } from "../../../../context/tooltip";
+import {
+  getErrorTitle,
+  Severity,
+  useTooltip
+} from "../../../../context/tooltip";
 import CenteredLoading from "../../../CenteredLoading/CenteredLoading";
 import FormSection from "../../FormSection";
 import { setImage } from "../../../../store/agreement/agreementSlice";
@@ -75,12 +79,14 @@ const ProfileImage = () => {
       ) {
         triggerTooltip({
           severity: Severity.DANGER,
-          text: getImageErrorCodeDescription(error.response.data)
+          text: getImageErrorCodeDescription(error.response.data),
+          title: getErrorTitle(error)
         });
       } else {
         triggerTooltip({
           severity: Severity.DANGER,
-          text: getImageErrorCodeDescription(undefined)
+          text: getImageErrorCodeDescription(undefined),
+          title: getErrorTitle(error)
         });
       }
     } finally {

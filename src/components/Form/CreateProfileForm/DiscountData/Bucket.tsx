@@ -4,7 +4,11 @@ import { useMutation } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { Lens } from "@hookform/lenses";
 import { useController, useWatch } from "react-hook-form";
-import { Severity, useTooltip } from "../../../../context/tooltip";
+import {
+  getErrorTitle,
+  Severity,
+  useTooltip
+} from "../../../../context/tooltip";
 import DocumentSuccess from "../../../../assets/icons/document-success.svg?react";
 import FormField from "../../FormField";
 import bucketTemplate from "../../../../templates/test-codes";
@@ -95,12 +99,14 @@ const Bucket = ({ label, agreementId, formLens }: Props) => {
             severity: Severity.DANGER,
             text: ERROR_MESSAGES[
               error.response.data as keyof typeof ERROR_MESSAGES
-            ]
+            ],
+            title: getErrorTitle(error)
           });
         } else {
           triggerTooltip({
             severity: Severity.DANGER,
-            text: ERROR_MESSAGES.DEFAULT
+            text: ERROR_MESSAGES.DEFAULT,
+            title: getErrorTitle(error)
           });
         }
         setUploadProgress(0);

@@ -6,7 +6,7 @@ import {
   ApprovedAgreementDiscount,
   ApprovedAgreementProfile
 } from "../../api/generated_backoffice";
-import { Severity, useTooltip } from "../../context/tooltip";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import {
   formatPercentage,
   makeProductCategoriesString
@@ -145,6 +145,13 @@ const Discount = ({ discount, agreementId, profile, reloadDetails }: Props) => {
           title: "sospensione effettuata"
         });
         reloadDetails();
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante la sospensione dell'opportunità",
+          title: getErrorTitle(error)
+        });
       }
     });
   const suspendDiscount = () => {
@@ -166,6 +173,13 @@ const Discount = ({ discount, agreementId, profile, reloadDetails }: Props) => {
           title: "Test respinto"
         });
         reloadDetails();
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante l'invio della motivazione del fallimento del test",
+          title: getErrorTitle(error)
+        });
       }
     });
   const rejectTest = () => {
@@ -187,6 +201,13 @@ const Discount = ({ discount, agreementId, profile, reloadDetails }: Props) => {
           title: "Test superato"
         });
         reloadDetails();
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante l'approvazione del test dell'opportunità",
+          title: getErrorTitle(error)
+        });
       }
     });
   const approveTest = () => {
