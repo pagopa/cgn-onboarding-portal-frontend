@@ -1,6 +1,6 @@
 /* eslint-disable functional/immutable-data */
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { remoteData } from "../../api/common";
+import { remoteData, showGenericErrorTooltip } from "../../api/common";
 import { Agreement } from "../../api/generated";
 
 interface ExtendedAgreement extends Agreement {
@@ -25,7 +25,8 @@ export const createAgreement = createAsyncThunk(
   async () => {
     try {
       return await remoteData.Index.Agreement.createAgreement.method(undefined);
-    } catch {
+    } catch (error) {
+      showGenericErrorTooltip(error);
       return undefined;
     }
   }

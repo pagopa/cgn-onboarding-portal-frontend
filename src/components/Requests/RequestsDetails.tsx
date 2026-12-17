@@ -182,6 +182,13 @@ const RequestsDetails = ({ original, updateList, closeRow }: Props) => {
           text: "La richiesta di convenzione è stata rifiutata con successo.",
           title: "Rifiuto inviato"
         });
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante il rifiuto della richiesta",
+          title: getErrorTitle(error)
+        });
       }
     });
   const rejectAgreement = () => {
@@ -197,6 +204,13 @@ const RequestsDetails = ({ original, updateList, closeRow }: Props) => {
     remoteData.Backoffice.Agreement.assignAgreement.useMutation({
       onSuccess() {
         updateList();
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante la presa in carico della richiesta",
+          title: getErrorTitle(error)
+        });
       }
     });
   const assignAgreements = () => {

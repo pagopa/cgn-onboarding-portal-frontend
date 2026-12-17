@@ -119,6 +119,13 @@ const FileRow = ({
     remoteData.Index.Document.deleteDocument.useMutation({
       onSuccess() {
         getFiles();
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Eliminazione del file fallita",
+          title: getErrorTitle(error)
+        });
       }
     });
   const deleteFile = () => {

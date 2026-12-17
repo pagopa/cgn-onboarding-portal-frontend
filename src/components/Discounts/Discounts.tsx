@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -70,21 +70,14 @@ const Discounts = () => {
   });
   const profile = profileQuery.data;
 
-  const {
-    isPending,
-    error: discountsError,
-    data: discountsData
-  } = remoteData.Index.Discount.getDiscounts.useQuery({
-    agreementId: agreement.id
-  });
-  useEffect(() => {
-    if (discountsError) {
-      throwErrorTooltip(
-        "Errore nel caricamento delle opportunità",
-        discountsError
-      );
-    }
-  }, [discountsError, throwErrorTooltip]);
+  const { isPending, data: discountsData } =
+    remoteData.Index.Discount.getDiscounts.useQuery(
+      { agreementId: agreement.id },
+      {
+        onError: error =>
+          throwErrorTooltip("Errore nel caricamento delle opportunità", error)
+      }
+    );
   const discounts = useMemo(
     () => discountsData?.items ?? [],
     [discountsData?.items]

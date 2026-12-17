@@ -2,6 +2,7 @@ import { Fragment, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "design-react-kit";
 import { remoteData } from "../../../api/common";
+import { getErrorTitle, Severity, useTooltip } from "../../../context/tooltip";
 import { DASHBOARD } from "../../../navigation/routes";
 import CenteredLoading from "../../CenteredLoading/CenteredLoading";
 import ProfileDescription from "../CreateProfileForm/ProfileData/ProfileDescription";
@@ -66,10 +67,19 @@ export const EditOperatorForm = ({ variant }: Props) => {
     [profile]
   );
 
+  const { triggerTooltip } = useTooltip();
+
   const editProfileMutation =
     remoteData.Index.Profile.updateProfile.useMutation({
       onSuccess() {
         navigate(DASHBOARD);
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante la modifica del profilo, controllare i dati e riprovare",
+          title: getErrorTitle(error)
+        });
       }
     });
 

@@ -22,7 +22,11 @@ const BucketCodeModal = ({
         agreementId,
         discountId
       },
-      { enabled: isOpen, retry: false }
+      {
+        enabled: isOpen,
+        retry: false,
+        skipErrorTooltip: true
+      }
     );
 
   const renderContent = () => {

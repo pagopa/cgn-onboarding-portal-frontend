@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Icon } from "design-react-kit";
 import { remoteData } from "../../api/common";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import { ApiTokens } from "../../api/generated";
 import { selectAgreement } from "../../store/agreement/selectors";
 import { useCgnSelector } from "../../store/hooks";
@@ -16,10 +17,19 @@ const ProfileApiToken = () => {
 
   const [regeneratedTokens, setRegeneratedTokens] = useState<ApiTokens>();
 
+  const { triggerTooltip } = useTooltip();
+
   const regenerateTokenMutation =
     remoteData.Index.ApiToken.regenerateToken.useMutation({
       onSuccess(data) {
         setRegeneratedTokens(data);
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Errore durante la rigenerazione del codice di validazione API",
+          title: getErrorTitle(error)
+        });
       }
     });
   const regenerateToken = (

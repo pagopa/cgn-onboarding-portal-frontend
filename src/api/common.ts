@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import {
+  MutationCache,
   QueryCache,
   QueryClient,
   UseQueryOptions,
@@ -12,6 +13,11 @@ import {
 } from "@tanstack/react-query";
 import { AxiosError, AxiosResponse, RawAxiosRequestConfig } from "axios";
 import { authenticationStore } from "../authentication/authenticationStore";
+import {
+  getErrorTitle,
+  Severity,
+  tooltipTriggerStore
+} from "../context/tooltip";
 import * as GeneratedPublic from "./generated_public";
 import * as GeneratedIndex from "./generated";
 import * as GeneratedBackoffice from "./generated_backoffice";
@@ -81,6 +87,30 @@ const isOperatorForbidden = (error: unknown): boolean =>
   error.response?.status === 403 &&
   authenticationStore.get().currentSession.type === "user";
 
+declare module "@tanstack/react-query" {
+  interface Register {
+    queryMeta: {
+      onError?: (error: AxiosError<unknown>) => void;
+      skipErrorTooltip?: boolean;
+    };
+  }
+}
+
+// Generic error tooltip for API calls without a specific message. Skips 401
+// (the user is redirected to login) and operator 403 (TerminatedModal).
+export const showGenericErrorTooltip = (error: unknown): void => {
+  const isUnauthorized =
+    error instanceof AxiosError && error.response?.status === 401;
+  if (isUnauthorized || isOperatorForbidden(error)) {
+    return;
+  }
+  tooltipTriggerStore.get()?.({
+    severity: Severity.DANGER,
+    text: "Si è verificato un errore, riprova più tardi.",
+    title: getErrorTitle(error)
+  });
+};
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -96,13 +126,25 @@ export const queryClient = new QueryClient({
     // the Redux store, which would form a circular dependency
     // (store → agreementSlice → common → store) that crashes module init
     // depending on import order.
-    onError: async error => {
+    onError: async (error, query) => {
       if (isOperatorForbidden(error)) {
         const { store } = await import("../store/store");
         const { setForbidden } = await import(
           "../store/agreement/agreementSlice"
         );
         store.dispatch(setForbidden(true));
+      }
+      if (query.meta?.onError) {
+        query.meta.onError(error as AxiosError<unknown>);
+      } else if (!query.meta?.skipErrorTooltip) {
+        showGenericErrorTooltip(error);
+      }
+    }
+  }),
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _context, mutation) => {
+      if (!mutation.options.onError) {
+        showGenericErrorTooltip(error);
       }
     }
   })
@@ -132,8 +174,11 @@ type ReactQueryHelpers<Params, Result> = {
     params: Params,
     options?: Omit<
       UseQueryOptions<Result, AxiosError<unknown>>,
-      "queryKey" | "queryFn"
-    >
+      "queryKey" | "queryFn" | "meta"
+    > & {
+      onError?(error: AxiosError<unknown>): void;
+      skipErrorTooltip?: boolean;
+    }
   ): UseQueryResult<Result, AxiosError<unknown>>;
   useMutation(
     options?: Omit<
@@ -199,9 +244,10 @@ function makeReactQuery<AxiosParams extends Array<any>, Result>(
         queryFn: self.queryFn
       };
     },
-    useQuery(params, options) {
+    useQuery(params, { onError, skipErrorTooltip, ...options } = {}) {
       return reactQueryUseQuery({
         ...options,
+        meta: { onError, skipErrorTooltip },
         queryKey: self.queryKey(params),
         queryFn: ({ queryKey }) =>
           self.queryFn({

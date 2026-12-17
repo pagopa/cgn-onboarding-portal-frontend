@@ -4,6 +4,7 @@ import DocumentIcon from "../../assets/icons/document.svg?react";
 import DocumentSuccess from "../../assets/icons/document-success.svg?react";
 import CenteredLoading from "../CenteredLoading/CenteredLoading";
 import { remoteData } from "../../api/common";
+import { getErrorTitle, Severity, useTooltip } from "../../context/tooltip";
 import {
   Agreement,
   Document,
@@ -138,10 +139,19 @@ const RequestDocuments = ({
     setCheckAllDocs(isSignedDocumentUploaded);
   }, [isSignedDocumentUploaded, setCheckAllDocs]);
 
+  const { triggerTooltip } = useTooltip();
+
   const uploadDocumentMutation =
     remoteData.Backoffice.Document.uploadDocument.useMutation({
       onSuccess() {
         void documentsQuery.refetch();
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Caricamento del file fallito",
+          title: getErrorTitle(error)
+        });
       }
     });
   const uploadDocument = (documentType: DocumentType, file: File) => {
@@ -156,6 +166,13 @@ const RequestDocuments = ({
     remoteData.Backoffice.Document.deleteDocument.useMutation({
       onSuccess() {
         void documentsQuery.refetch();
+      },
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Eliminazione del file fallita",
+          title: getErrorTitle(error)
+        });
       }
     });
   const deleteDocument = (documentType: DocumentType) => {

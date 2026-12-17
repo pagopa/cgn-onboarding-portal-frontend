@@ -104,7 +104,15 @@ const OperatorData = ({
   const modalConfig = openModal ? terminationModalConfig[openModal] : null;
 
   const terminationMutation =
-    remoteData.Backoffice.Agreement.manageAgreementTermination.useMutation();
+    remoteData.Backoffice.Agreement.manageAgreementTermination.useMutation({
+      onError(error) {
+        triggerTooltip({
+          severity: Severity.DANGER,
+          text: "Si è verificato un errore.",
+          title: getErrorTitle(error)
+        });
+      }
+    });
 
   const mutateTermination = (action: AgreementTerminationAction) => {
     const { successText, successTitle } = terminationModalConfig[action];
@@ -118,13 +126,6 @@ const OperatorData = ({
             severity: Severity.SUCCESS,
             text: successText,
             title: successTitle
-          });
-        },
-        onError(error) {
-          triggerTooltip({
-            severity: Severity.DANGER,
-            text: "Si è verificato un errore.",
-            title: getErrorTitle(error)
           });
         }
       }

@@ -113,17 +113,14 @@ const ImportationStatus = ({
         enabled:
           status === BucketCodeLoadStatus.Pending ||
           status === BucketCodeLoadStatus.Running,
-        refetchInterval: 5000
+        refetchInterval: 5000,
+        onError: error =>
+          throwErrorTooltip(
+            "Errore nel recuperare lo stato di caricamento codici",
+            error
+          )
       }
     );
-  useEffect(() => {
-    if (loadingProgressQuery.error) {
-      throwErrorTooltip(
-        "Errore nel recuperare lo stato di caricamento codici",
-        loadingProgressQuery.error
-      );
-    }
-  }, [loadingProgressQuery.error, throwErrorTooltip]);
   const progress =
     Math.round((loadingProgressQuery.data?.percent ?? 0) * 100) / 100;
 
