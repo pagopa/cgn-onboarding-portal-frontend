@@ -1,6 +1,6 @@
 {
   "name": "cgn-onboarding-portal-frontend",
-  "version": "3.33.20",
+  "version": "3.33.21",
   "license": "MIT",
   "type": "module",
   "scripts": {
